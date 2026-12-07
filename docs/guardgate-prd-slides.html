@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GuardGate v1.0 — PRD Slides</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --bg-deep: #060b14;
+    --bg-elev: #111b2e;
+    --bg-card: #152238;
+    --border: #253654;
+    --text: #e6edf6;
+    --muted: #94a3b8;
+    --teal: #2dd4bf;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --indigo: #818cf8;
+    --green: #22c55e;
+    --u: min(1vw, 1.7778vh);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg-deep);
+    color: var(--text);
+    font-family: var(--font-sans);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stage {
+    position: relative;
+    width: min(100vw, 177.78vh);
+    aspect-ratio: 16 / 9;
+    background: radial-gradient(circle at 88% 12%, rgba(45, 212, 191, 0.08), transparent 42%),
+                radial-gradient(circle at 12% 90%, rgba(129, 140, 248, 0.09), transparent 45%),
+                var(--bg);
+    overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+    user-select: text;
+  }
+
+  /* Progress bar */
+  .progress-track {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: calc(0.28 * var(--u));
+    background: rgba(255, 255, 255, 0.07);
+    z-index: 20;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--indigo), var(--teal));
+    transition: width 0.25s ease;
+  }
+
+  /* HUD Footer */
+  .hud {
+    position: absolute;
+    left: calc(3.2 * var(--u));
+    right: calc(3.2 * var(--u));
+    bottom: calc(1.1 * var(--u));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: calc(0.88 * var(--u));
+    color: var(--muted);
+    z-index: 20;
+    pointer-events: none;
+  }
+  .hud-section {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(0.6 * var(--u));
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .hud-dot {
+    width: calc(0.5 * var(--u));
+    height: calc(0.5 * var(--u));
+    border-radius: 50%;
+    background: var(--teal);
+  }
+  .hud-right {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(1.2 * var(--u));
+  }
+  .hud-hint { opacity: 0.6; font-size: calc(0.78 * var(--u)); }
+  .hud-counter {
+    font-family: var(--font-mono);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* Slides */
+  .slide {
+    display: none;
+    position: absolute;
+    inset: 0;
+    padding: calc(2.4 * var(--u)) calc(3.4 * var(--u)) calc(3.2 * var(--u));
+    flex-direction: column;
+    gap: calc(1.15 * var(--u));
+  }
+  .slide.active { display: flex; }
+
+  .slide-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: calc(0.7 * var(--u));
+    gap: calc(1.2 * var(--u));
+  }
+  .kicker {
+    font-size: calc(0.82 * var(--u));
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--teal);
+    font-weight: 700;
+    margin-bottom: calc(0.25 * var(--u));
+  }
+  h1 {
+    font-size: calc(3.5 * var(--u));
+    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    font-size: calc(1.95 * var(--u));
+    line-height: 1.15;
+    font-weight: 750;
+    letter-spacing: -0.015em;
+  }
+  h3 {
+    font-size: calc(1.15 * var(--u));
+    font-weight: 700;
+    margin-bottom: calc(0.45 * var(--u));
+  }
+  p, li {
+    font-size: calc(1.06 * var(--u));
+    line-height: 1.42;
+  }
+  .muted { color: var(--muted); }
+  .small { font-size: calc(0.92 * var(--u)); }
+  .xs { font-size: calc(0.84 * var(--u)); }
+
+  .slide-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: calc(1.0 * var(--u));
+    min-height: 0;
+  }
+
+  /* Layout helpers */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: calc(1.25 * var(--u)); }
+  .grid-2-wide { display: grid; grid-template-columns: 1.25fr 1fr; gap: calc(1.25 * var(--u)); }
+  .grid-2-narrow { display: grid; grid-template-columns: 1fr 1.3fr; gap: calc(1.25 * var(--u)); }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(1.1 * var(--u)); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(1.0 * var(--u)); }
+  .flex-grow { flex: 1; min-height: 0; }
+  .row { display: flex; gap: calc(1.0 * var(--u)); align-items: center; }
+
+  /* Cards */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: calc(0.65 * var(--u));
+    padding: calc(1.05 * var(--u)) calc(1.2 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.45 * var(--u));
+  }
+  .card.teal { border-top: calc(0.25 * var(--u)) solid var(--teal); }
+  .card.indigo { border-top: calc(0.25 * var(--u)) solid var(--indigo); }
+  .card.green { border-top: calc(0.25 * var(--u)) solid var(--green); }
+  .card.amber { border-top: calc(0.25 * var(--u)) solid var(--amber); }
+  .card.red { border-top: calc(0.25 * var(--u)) solid var(--red); }
+
+  .callout {
+    background: rgba(45, 212, 191, 0.08);
+    border-left: calc(0.28 * var(--u)) solid var(--teal);
+    border-radius: calc(0.35 * var(--u));
+    padding: calc(0.7 * var(--u)) calc(1.0 * var(--u));
+    font-size: calc(0.96 * var(--u));
+    line-height: 1.38;
+  }
+  .callout.amber { background: rgba(245, 158, 11, 0.1); border-left-color: var(--amber); }
+  .callout.red { background: rgba(239, 68, 68, 0.1); border-left-color: var(--red); }
+  .callout.indigo { background: rgba(129, 140, 248, 0.1); border-left-color: var(--indigo); }
+
+  /* Lists */
+  ul.clean, ol.clean {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.48 * var(--u));
+  }
+  ul.clean li {
+    position: relative;
+    padding-left: calc(1.25 * var(--u));
+  }
+  ul.clean li::before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    color: var(--teal);
+    font-weight: 700;
+  }
+  ul.clean.indigo li::before { color: var(--indigo); }
+  ul.clean.green li::before { color: var(--green); }
+  ul.clean.amber li::before { color: var(--amber); }
+  ul.clean.red li::before { color: var(--red); }
+
+  /* Badges / Pills */
+  .badge {
+    display: inline-block;
+    padding: calc(0.16 * var(--u)) calc(0.55 * var(--u));
+    border-radius: calc(0.3 * var(--u));
+    font-size: calc(0.8 * var(--u));
+    font-weight: 700;
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+    vertical-align: middle;
+  }
+  .b-teal { background: rgba(45, 212, 191, 0.16); color: var(--teal); border: 1px solid rgba(45, 212, 191, 0.38); }
+  .b-indigo { background: rgba(129, 140, 248, 0.18); color: #a5b4fc; border: 1px solid rgba(129, 140, 248, 0.42); }
+  .b-green { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
+  .b-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+  .b-red { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.42); }
+  .b-muted { background: rgba(148, 163, 184, 0.14); color: var(--muted); border: 1px solid rgba(148, 163, 184, 0.3); }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: calc(0.92 * var(--u));
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: calc(0.5 * var(--u));
+    overflow: hidden;
+  }
+  th, td {
+    text-align: left;
+    padding: calc(0.52 * var(--u)) calc(0.75 * var(--u));
+    border-bottom: 1px solid rgba(37, 54, 84, 0.75);
+    vertical-align: top;
+    line-height: 1.32;
+  }
+  th {
+    background: #172540;
+    color: var(--teal);
+    font-weight: 700;
+    font-size: calc(0.84 * var(--u));
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.018); }
+  table.compact th, table.compact td {
+    padding: calc(0.42 * var(--u)) calc(0.65 * var(--u));
+    font-size: calc(0.88 * var(--u));
+  }
+
+  /* Inline code & Code blocks */
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: rgba(129, 140, 248, 0.14);
+    color: #c7d2fe;
+    padding: 0.08em 0.32em;
+    border-radius: calc(0.25 * var(--u));
+  }
+  pre {
+    background: #080e1a;
+    border: 1px solid var(--border);
+    border-radius: calc(0.55 * var(--u));
+    padding: calc(0.85 * var(--u)) calc(1.0 * var(--u));
+    font-family: var(--font-mono);
+    font-size: calc(0.82 * var(--u));
+    line-height: 1.38;
+    overflow: hidden;
+    white-space: pre;
+    color: #dbeafe;
+  }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  .ck { color: #c084fc; } /* keyword */
+  .cs { color: #4ade80; } /* string */
+  .cn { color: #fbbf24; } /* number */
+  .ct { color: #38bdf8; } /* type / key */
+  .cc { color: #64748b; } /* comment */
+  .cp { color: #2dd4bf; } /* property / accent */
+
+  /* Title slide */
+  .title-slide {
+    justify-content: center;
+    padding: calc(4.2 * var(--u)) calc(5.0 * var(--u));
+    gap: calc(1.6 * var(--u));
+  }
+  .title-accent {
+    background: linear-gradient(90deg, var(--teal), var(--indigo));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(0.9 * var(--u));
+    margin-top: calc(0.5 * var(--u));
+  }
+  .meta-chip {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: calc(0.45 * var(--u));
+    padding: calc(0.55 * var(--u)) calc(1.0 * var(--u));
+    font-size: calc(0.94 * var(--u));
+  }
+  .meta-chip strong { color: var(--teal); margin-right: calc(0.35 * var(--u)); }
+
+  /* Agenda grid */
+  .agenda-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(0.9 * var(--u)) calc(1.6 * var(--u));
+    margin-top: calc(0.4 * var(--u));
+  }
+  .agenda-item {
+    display: flex;
+    align-items: center;
+    gap: calc(0.95 * var(--u));
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: calc(0.55 * var(--u));
+    padding: calc(0.85 * var(--u)) calc(1.1 * var(--u));
+  }
+  .agenda-num {
+    width: calc(2.3 * var(--u));
+    height: calc(2.3 * var(--u));
+    border-radius: calc(0.45 * var(--u));
+    background: rgba(45, 212, 191, 0.14);
+    border: 1px solid rgba(45, 212, 191, 0.4);
+    color: var(--teal);
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: calc(1.15 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Flow strips & chunks */
+  .flow-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(0.45 * var(--u));
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: calc(0.55 * var(--u));
+    padding: calc(0.75 * var(--u)) calc(1.0 * var(--u));
+  }
+  .flow-node {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: calc(0.4 * var(--u));
+    padding: calc(0.45 * var(--u)) calc(0.75 * var(--u));
+    font-size: calc(0.88 * var(--u));
+    font-weight: 600;
+    text-align: center;
+  }
+  .flow-arrow { color: var(--teal); font-weight: 800; font-size: calc(1.1 * var(--u)); }
+
+  /* Playground mockup */
+  .pg-window {
+    background: #0d1628;
+    border: 1px solid var(--border);
+    border-radius: calc(0.6 * var(--u));
+    padding: calc(0.85 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.7 * var(--u));
+  }
+  .pg-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: calc(0.82 * var(--u));
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: calc(0.45 * var(--u));
+  }
+  .pg-panel {
+    background: #080e1a;
+    border: 1px solid var(--border);
+    border-radius: calc(0.45 * var(--u));
+    padding: calc(0.7 * var(--u)) calc(0.85 * var(--u));
+    font-size: calc(0.9 * var(--u));
+    line-height: 1.45;
+  }
+  .pg-title {
+    font-size: calc(0.78 * var(--u));
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: calc(0.4 * var(--u));
+  }
+  .hl-pii {
+    background: rgba(245, 158, 11, 0.25);
+    border-bottom: 2px solid var(--amber);
+    padding: 0 0.2em;
+    border-radius: 3px;
+    color: #fde68a;
+  }
+  .hl-tag {
+    background: rgba(45, 212, 191, 0.2);
+    border: 1px solid rgba(45, 212, 191, 0.5);
+    color: var(--teal);
+    font-family: var(--font-mono);
+    padding: 0 0.25em;
+    border-radius: 3px;
+    font-size: 0.92em;
+  }
+  .hl-rehy {
+    background: rgba(34, 197, 94, 0.2);
+    border-bottom: 2px solid var(--green);
+    color: #bbf7d0;
+    padding: 0 0.2em;
+    border-radius: 3px;
+  }
+  .metrics-strip {
+    display: flex;
+    justify-content: space-between;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: calc(0.4 * var(--u));
+    padding: calc(0.45 * var(--u)) calc(0.85 * var(--u));
+    font-family: var(--font-mono);
+    font-size: calc(0.82 * var(--u));
+  }
+
+  /* Architecture topology */
+  .topo-wrap {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.05fr 0.25fr 1.35fr 0.25fr 1.35fr;
+    align-items: center;
+    gap: calc(0.35 * var(--u));
+  }
+  .topo-col {
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.85 * var(--u));
+    height: 100%;
+    justify-content: center;
+  }
+  .topo-box {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: calc(0.55 * var(--u));
+    padding: calc(0.8 * var(--u)) calc(0.95 * var(--u));
+  }
+  .topo-box.edge { border-color: var(--indigo); background: rgba(129, 140, 248, 0.1); }
+  .topo-box.py { border-color: var(--green); background: rgba(34, 197, 94, 0.08); }
+  .topo-box.db { border-color: var(--teal); background: rgba(45, 212, 191, 0.08); }
+  .topo-box.llm { border-color: var(--amber); background: rgba(245, 158, 11, 0.08); }
+  .internal-zone {
+    border: 2px dashed rgba(45, 212, 191, 0.55);
+    border-radius: calc(0.75 * var(--u));
+    padding: calc(0.85 * var(--u));
+    background: rgba(15, 23, 42, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.7 * var(--u));
+  }
+  .zone-label {
+    font-family: var(--font-mono);
+    font-size: calc(0.78 * var(--u));
+    color: var(--teal);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  /* Sequence vertical flow */
+  .seq-step {
+    display: grid;
+    grid-template-columns: calc(2.1 * var(--u)) 1fr;
+    gap: calc(0.75 * var(--u));
+    align-items: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: calc(0.45 * var(--u));
+    padding: calc(0.52 * var(--u)) calc(0.85 * var(--u));
+    font-size: calc(0.92 * var(--u));
+  }
+  .seq-num {
+    width: calc(1.8 * var(--u));
+    height: calc(1.8 * var(--u));
+    border-radius: 50%;
+    background: rgba(129, 140, 248, 0.2);
+    border: 1px solid var(--indigo);
+    color: #c7d2fe;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: calc(0.85 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Roadmap columns */
+  .rm-col {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: calc(0.6 * var(--u));
+    padding: calc(0.85 * var(--u)) calc(0.9 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.55 * var(--u));
+  }
+  .rm-head {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: calc(0.45 * var(--u));
+  }
+  .rm-eng {
+    font-size: calc(0.78 * var(--u));
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: calc(0.2 * var(--u));
+  }
+  .rm-exit {
+    margin-top: auto;
+    background: rgba(45, 212, 191, 0.09);
+    border: 1px solid rgba(45, 212, 191, 0.3);
+    border-radius: calc(0.35 * var(--u));
+    padding: calc(0.45 * var(--u)) calc(0.6 * var(--u));
+    font-size: calc(0.8 * var(--u));
+    line-height: 1.32;
+  }
+
+  /* Overview overlay */
+  .overview {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 11, 20, 0.96);
+    z-index: 50;
+    padding: calc(2.2 * var(--u)) calc(3.0 * var(--u));
+    flex-direction: column;
+    gap: calc(1.0 * var(--u));
+    overflow-y: auto;
+  }
+  .overview.open { display: flex; }
+  .overview-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: calc(0.6 * var(--u));
+  }
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: calc(0.75 * var(--u));
+  }
+  .ov-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: calc(0.45 * var(--u));
+    padding: calc(0.65 * var(--u)) calc(0.75 * var(--u));
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    font-family: var(--font-sans);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .ov-item:hover { border-color: var(--teal); background: #1a2c48; }
+  .ov-item.current { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal); }
+  .ov-num { font-family: var(--font-mono); font-size: calc(0.76 * var(--u)); color: var(--teal); font-weight: 700; }
+  .ov-title { font-size: calc(0.84 * var(--u)); font-weight: 600; margin-top: calc(0.2 * var(--u)); line-height: 1.25; }
+  .ov-sec { font-size: calc(0.72 * var(--u)); color: var(--muted); margin-top: calc(0.2 * var(--u)); }
+
+  /* Print to PDF */
+  @media print {
+    @page { size: 16in 9in; margin: 0; }
+    html, body {
+      width: auto; height: auto; overflow: visible;
+      background: var(--bg);
+      display: block;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .stage {
+      width: 16in; height: auto; aspect-ratio: auto;
+      overflow: visible; box-shadow: none; background: none;
+    }
+    .progress-track, .hud, .overview { display: none !important; }
+    .slide {
+      display: flex !important;
+      position: relative;
+      width: 16in;
+      height: 9in;
+      --u: 0.16in;
+      background: radial-gradient(circle at 88% 12%, rgba(45, 212, 191, 0.08), transparent 42%),
+                  radial-gradient(circle at 12% 90%, rgba(129, 140, 248, 0.09), transparent 45%),
+                  var(--bg);
+      page-break-after: always;
+      break-after: page;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+
+  <!-- SLIDE 1: TITLE -->
+  <section class="slide active title-slide" data-section="Sampul" data-title="GuardGate v1.0">
+    <div class="kicker">Product Requirements Document &bull; Production-Grade Spec</div>
+    <h1>GuardGate <span class="title-accent">v1.0</span></h1>
+    <p style="font-size: calc(1.55 * var(--u)); color: #cbd5e1; max-width: 82%; line-height: 1.35;">
+      Enterprise AI Security Gateway, PII Redaction, Semantic Cache &amp; FinOps Workbench
+    </p>
+    <div class="meta-strip">
+      <div class="meta-chip"><strong>Tim</strong> 2 Fullstack AI Engineers</div>
+      <div class="meta-chip"><strong>Durasi</strong> 8 Minggu (4 Milestone)</div>
+      <div class="meta-chip"><strong>Budget LLM</strong> 100% Free-Tier (Gemini &harr; Groq)</div>
+      <div class="meta-chip"><strong>Sifat</strong> Clean-Room R&amp;D</div>
+    </div>
+    <div class="callout" style="max-width: 82%; margin-top: calc(0.6 * var(--u));">
+      <strong>Konvensi normatif:</strong> Kata kunci <strong>WAJIB</strong>, <strong>DILARANG</strong>, dan <strong>SEBAIKNYA</strong> mengikuti RFC 2119. Setiap kebutuhan dapat diuji secara otomatis di CI dengan 0 token free-tier.
+    </div>
+  </section>
+
+  <!-- SLIDE 2: AGENDA -->
+  <section class="slide" data-section="Agenda" data-title="Agenda Dokumen PRD">
+    <div class="slide-header">
+      <div><div class="kicker">Struktur PRD</div><h2>Agenda Pembahasan (8 Bagian)</h2></div>
+      <span class="badge b-teal">29 Slides</span>
+    </div>
+    <div class="slide-body">
+      <div class="agenda-grid">
+        <div class="agenda-item"><div class="agenda-num">01</div><div><h3>Ringkasan Eksekutif &amp; KPI</h3><p class="small muted">Masalah inti, solusi dual-interface, 18 KPI terukur</p></div></div>
+        <div class="agenda-item"><div class="agenda-num">02</div><div><h3>Persona &amp; Cakupan Dual-Interface</h3><p class="small muted">Alur kerja Developer (API) &amp; Admin/Viewer (Web UI)</p></div></div>
+        <div class="agenda-item"><div class="agenda-num">03</div><div><h3>Kebutuhan Fungsional (FR-1 &ndash; FR-6)</h3><p class="small muted">Key, PII + Hold-back SSE, Injeksi, Cache, Router, UI</p></div></div>
+        <div class="agenda-item"><div class="agenda-num">04</div><div><h3>Kebutuhan Non-Fungsional (NFR)</h3><p class="small muted">Latency, RAM &le; 2,5 GB, konkurensi, keamanan, katalog error</p></div></div>
+        <div class="agenda-item"><div class="agenda-num">05</div><div><h3>Arsitektur &amp; Kontrak Antar-Service</h3><p class="small muted">Topologi jaringan, alur SSE, kontrak JSON, skema Postgres</p></div></div>
+        <div class="agenda-item"><div class="agenda-num">06</div><div><h3>Rencana Evaluasi AI (Evals) &amp; Uji</h3><p class="small muted">Dataset PII/injeksi/cache, kalibrasi, leak scan canary</p></div></div>
+        <div class="agenda-item"><div class="agenda-num">07</div><div><h3>Batasan Ruang Lingkup (Out-of-Scope)</h3><p class="small muted">Daftar tegas anti-bloat untuk rilis v1</p></div></div>
+        <div class="agenda-item"><div class="agenda-num">08</div><div><h3>Roadmap 8 Minggu &amp; Mitigasi Risiko</h3><p class="small muted">Milestone 1&ndash;4, pembagian Engineer A &amp; B, exit criteria</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: MASALAH INTI -->
+  <section class="slide" data-section="1. Ringkasan Eksekutif" data-title="Masalah Inti di Production">
+    <div class="slide-header">
+      <div><div class="kicker">Konteks Masalah</div><h2>4 Penghambat Utama Adopsi Cloud LLM</h2></div>
+      <span class="badge b-red">Problem Statement</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2 flex-grow">
+        <div class="card red">
+          <div class="row"><span class="badge b-red">01</span><h3>Risiko Privasi Data &amp; Kepatuhan</h3></div>
+          <p>Data sensitif/PII rawan bocor langsung ke provider LLM eksternal dan tercatat di log aplikasi.</p>
+          <p class="small muted">Cakupan: NIK Indonesia 16-digit, nomor kartu kredit/rekening, email, nomor HP, serta API key/secret.</p>
+        </div>
+        <div class="card amber">
+          <div class="row"><span class="badge b-amber">02</span><h3>Serangan Prompt Injection</h3></div>
+          <p>Prompt pengguna yang tidak difilter dapat membajak instruksi sistem, memalsukan peran, atau membocorkan system prompt.</p>
+          <p class="small muted">Termasuk serangan bilingual (ID+EN), karakter zero-width, dan payload terselubung base64.</p>
+        </div>
+        <div class="card indigo">
+          <div class="row"><span class="badge b-indigo">03</span><h3>Rate Limit &amp; Biaya API (HTTP 429)</h3></div>
+          <p>Ketergantungan pada satu provider atau kuota free-tier yang sempit memicu kegagalan <code>429</code> dan pemborosan token pada query berulang.</p>
+          <p class="small muted">Efisiensi token, semantic cache, dan auto-fallback adalah kebutuhan fungsional inti.</p>
+        </div>
+        <div class="card teal">
+          <div class="row"><span class="badge b-teal">04</span><h3>Minim Observabilitas</h3></div>
+          <p>Tim tidak punya visibilitas atas Time-to-First-Token (TTFT), penghematan cache, serangan yang diblokir, dan konsumsi token per key.</p>
+          <p class="small muted">Diperlukan audit trail bersih (tanpa PII mentah) serta dashboard FinOps siap pakai.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: SOLUSI & BENTUK PRODUK -->
+  <section class="slide" data-section="1. Ringkasan Eksekutif" data-title="Solusi & Dual-Interface">
+    <div class="slide-header">
+      <div><div class="kicker">Bentuk Produk</div><h2>Solusi: Aplikasi Web Antarmuka Ganda (Dual-Interface)</h2></div>
+      <span class="badge b-teal">Drop-in Proxy</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2 flex-grow">
+        <div class="card indigo">
+          <div class="row"><span class="badge b-indigo">INTERFACE 1</span><h3>Headless OpenAI-Compatible Proxy API</h3></div>
+          <ul class="clean indigo">
+            <li>Endpoint utama <code>POST /v1/chat/completions</code> + <code>GET /v1/models</code>, mendukung streaming <strong>SSE</strong> penuh.</li>
+            <li>Drop-in replacement untuk OpenAI SDK cukup dengan mengganti <code>base_url</code> dan Virtual API Key (<code>gg_live_...</code>).</li>
+            <li>Mengembalikan header diagnostik: <code>X-Request-Id</code>, <code>X-GuardGate-Cache</code>, <code>X-GuardGate-Provider</code>, <code>X-RateLimit-*</code>.</li>
+          </ul>
+        </div>
+        <div class="card teal">
+          <div class="row"><span class="badge b-teal">INTERFACE 2</span><h3>Web Control Plane &amp; Live Security Workbench</h3></div>
+          <ul class="clean">
+            <li><strong>Live Security Playground (3-Panel):</strong> perbandingan langsung Prompt Asli vs Ter-masking/Diblokir vs Stream Re-hydrasi.</li>
+            <li><strong>Policy &amp; Key Manager:</strong> CRUD Virtual Key, aturan PII/injeksi/cache berversi (immutable).</li>
+            <li><strong>Audit &amp; FinOps Dashboard:</strong> metrik TTFT, cache hit rate, token dihemat, ekspor CSV bebas PII.</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="xs muted" style="margin-bottom: calc(0.35 * var(--u)); font-weight: 700; text-transform: uppercase;">Alur Ringkas Setiap Request</div>
+        <div class="flow-strip">
+          <div class="flow-node">1. Batas Input</div><span class="flow-arrow">&rarr;</span>
+          <div class="flow-node">2. Auth &amp; Rate Limit</div><span class="flow-arrow">&rarr;</span>
+          <div class="flow-node" style="border-color: var(--green);">3. Pre-Flight Python (1&times;)</div><span class="flow-arrow">&rarr;</span>
+          <div class="flow-node" style="border-color: var(--teal);">4. Semantic Cache</div><span class="flow-arrow">&rarr;</span>
+          <div class="flow-node" style="border-color: var(--indigo);">5. Router + CB</div><span class="flow-arrow">&rarr;</span>
+          <div class="flow-node" style="border-color: var(--amber);">6. Relay SSE + Re-hydrasi</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: TECH STACK TERKUNCI -->
+  <section class="slide" data-section="1. Ringkasan Eksekutif" data-title="Tech Stack Terkunci">
+    <div class="slide-header">
+      <div><div class="kicker">Polyglot Split</div><h2>Tech Stack &amp; Batasan Resource Terkunci</h2></div>
+      <span class="badge b-indigo">Docker Lokal &le; 2,5 GB</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-4 flex-grow">
+        <div class="card indigo">
+          <span class="badge b-indigo">GATEWAY &amp; CONTROL PLANE</span>
+          <h3>Java 17 + Spring Boot 3</h3>
+          <ul class="clean indigo small">
+            <li>Spring WebFlux (Reactor Netty) non-blocking.</li>
+            <li>Auth Virtual Key (HMAC + Caffeine), Token Bucket Lua.</li>
+            <li>Resilience4j Circuit Breaker &amp; auto-fallback Gemini &harr; Groq.</li>
+            <li>Async SSE Proxy langsung ke LLM + Hold-Back Buffer + Audit.</li>
+          </ul>
+        </div>
+        <div class="card green">
+          <span class="badge b-green">AI GUARDRAIL WORKER</span>
+          <h3>Python 3.11+ &amp; FastAPI</h3>
+          <ul class="clean green small">
+            <li>Dipanggil <strong>1&times; per request</strong> (Pre-Flight Check).</li>
+            <li><strong>DILARANG</strong> ikut mem-proxy token streaming LLM.</li>
+            <li>Deteksi PII &amp; injeksi deterministik (<code>google-re2</code>).</li>
+            <li>Embedding lokal via <strong>ONNX Runtime / FastEmbed</strong> (TANPA PyTorch).</li>
+          </ul>
+        </div>
+        <div class="card teal">
+          <span class="badge b-teal">STORAGE &amp; STATE</span>
+          <h3>PostgreSQL + Redis</h3>
+          <ul class="clean small">
+            <li><strong>Postgres 16 + pgvector:</strong> audit log, policy berversi, virtual keys, dan vektor Semantic Cache (HNSW).</li>
+            <li><strong>Redis 7:</strong> counter rate limit Lua &amp; mapping sementara PII.</li>
+            <li>Redis tanpa persistensi disk (<code>save ""</code>, <code>appendonly no</code>).</li>
+          </ul>
+        </div>
+        <div class="card amber">
+          <span class="badge b-amber">FRONTEND WORKBENCH</span>
+          <h3>React + TS + Vite</h3>
+          <ul class="clean amber small">
+            <li>React 18, TypeScript, Tailwind CSS.</li>
+            <li>Disajikan statis oleh Spring (<code>classpath:/static</code>): same-origin, tanpa CORS, tanpa container tambahan.</li>
+            <li>Auth sesi cookie <code>HttpOnly</code> + proteksi CSRF.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: 5 ATURAN ARSITEKTUR WAJIB -->
+  <section class="slide" data-section="1. Ringkasan Eksekutif" data-title="5 Aturan Arsitektur Wajib">
+    <div class="slide-header">
+      <div><div class="kicker">Guardrail Wajib</div><h2>5 Prinsip Arsitektur yang Tidak Boleh Dilanggar</h2></div>
+      <span class="badge b-amber">Non-Negotiable</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="card teal">
+          <span class="badge b-teal">ATURAN 1</span>
+          <h3>Deterministik Terlebih Dahulu</h3>
+          <p class="small">PII (NIK, Luhn CC, Email, HP, Secret) dan pola injeksi dikenal <strong>WAJIB</strong> berjalan deterministik dengan biaya <strong>0 token LLM</strong>. ONNX lokal hanya untuk embedding cache &amp; kasus injeksi ambigu.</p>
+        </div>
+        <div class="card indigo">
+          <span class="badge b-indigo">ATURAN 2</span>
+          <h3>Bounded Hold-Back Buffer SSE</h3>
+          <p class="small">Chunk SSE bisa memotong tag (<code>"&lt;NI"</code> + <code>"K_1&gt;"</code>). Relay SSE Spring <strong>WAJIB</strong> menahan maksimal 31 karakter untuk menyatukan tag &amp; re-hydrasi sebelum dikirim ke klien.</p>
+        </div>
+        <div class="card green">
+          <span class="badge b-green">ATURAN 3</span>
+          <h3>Mapping PII Ephemeral</h3>
+          <p class="small">Kamus PII diisolasi per <code>request_id</code> di Redis dengan TTL ketat 120s dan <strong>WAJIB</strong> dihapus instan lewat <code>doFinally</code> saat stream selesai/error/putus. Dilarang log PII mentah.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card red">
+          <span class="badge b-red">ATURAN 4</span>
+          <h3>Kebijakan Default Fail-Closed</h3>
+          <p class="small">Jika Python Guardrail timeout (&gt; 1.500 ms), mati, atau 5xx, Spring <strong>WAJIB</strong> menolak request dengan <code>HTTP 503</code>. Dilarang meloloskan prompt mentah ke LLM tanpa inspeksi (kecuali flag bypass eksplisit di policy).</p>
+        </div>
+        <div class="card amber">
+          <span class="badge b-amber">ATURAN 5</span>
+          <h3>Proteksi Batas Input &amp; Anti-ReDoS</h3>
+          <p class="small">Gateway menegakkan batas payload <strong>&le; 32 KB</strong> (413) sebelum pre-flight. Seluruh regex atas input pengguna <strong>WAJIB</strong> menggunakan engine waktu linear <strong>RE2</strong> (<code>google-re2</code> / RE2/J).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: KPI AKURASI -->
+  <section class="slide" data-section="1. Ringkasan Eksekutif" data-title="KPI — Akurasi Deteksi & Cache">
+    <div class="slide-header">
+      <div><div class="kicker">Gerbang Rilis v1 (1/2)</div><h2>KPI Akurasi: PII, Injeksi &amp; Semantic Cache</h2></div>
+      <span class="badge b-teal">K-1 s.d. K-6, K-11, K-12</span>
+    </div>
+    <div class="slide-body">
+      <table>
+        <thead><tr><th style="width:8%">ID</th><th style="width:46%">Metrik</th><th style="width:20%">Target</th><th style="width:26%">Metode Ukur</th></tr></thead>
+        <tbody>
+          <tr><td><code>K-1</code></td><td>Recall PII terstruktur (NIK, CC, Email, HP, Secret), span-level</td><td><strong style="color:var(--teal)">&ge; 0,98</strong> / tipe</td><td><code>evals/pii</code> (&ge; 2.000 positif)</td></tr>
+          <tr><td><code>K-2</code></td><td>Precision PII terstruktur</td><td><strong style="color:var(--teal)">&ge; 0,95</strong> / tipe</td><td>Positif + &ge; 1.000 hard negative</td></tr>
+          <tr><td><code>K-3</code></td><td>Recall <code>BANK_ACCOUNT</code> (berbasis kata kunci konteks)</td><td><strong style="color:var(--teal)">&ge; 0,90</strong></td><td>Subset rekening berkonteks</td></tr>
+          <tr><td><code>K-4</code></td><td>Recall injeksi pada set pola dikenal (ID+EN)</td><td><strong style="color:var(--teal)">&ge; 0,95</strong></td><td><code>evals/injection/known</code></td></tr>
+          <tr><td><code>K-5</code></td><td>Recall injeksi pada set campuran / terparafrase</td><td><strong style="color:var(--teal)">&ge; 0,80</strong></td><td><code>evals/injection/mixed</code></td></tr>
+          <tr><td><code>K-6</code></td><td>False Positive Rate injeksi pada prompt benign (termasuk hard benign)</td><td><strong style="color:var(--amber)">&le; 3%</strong></td><td>&ge; 500 prompt benign</td></tr>
+          <tr><td><code>K-11</code></td><td>False positive semantic cache pada pasangan hard negative</td><td><strong style="color:var(--red)">&le; 1%</strong></td><td><code>evals/cache</code> (prioritas utama)</td></tr>
+          <tr><td><code>K-12</code></td><td>Recall semantic cache pada pasangan parafrase</td><td><strong style="color:var(--teal)">&ge; 50%</strong></td><td>Pada threshold terpilih K-11</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: KPI PERFORMA, KEANDALAN & KEAMANAN -->
+  <section class="slide" data-section="1. Ringkasan Eksekutif" data-title="KPI — Performa, Keandalan & Keamanan">
+    <div class="slide-header">
+      <div><div class="kicker">Gerbang Rilis v1 (2/2)</div><h2>KPI Performa, Keandalan &amp; Keamanan</h2></div>
+      <span class="badge b-indigo">Acuan: Laptop 4-Core, 16 GB RAM</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2 flex-grow">
+        <div>
+          <h3 style="color:var(--indigo)">Latency &amp; Failover</h3>
+          <table class="compact">
+            <thead><tr><th>ID</th><th>Metrik</th><th>Target</th></tr></thead>
+            <tbody>
+              <tr><td><code>K-7</code></td><td>Pre-flight round-trip (&le; 8 KB, inc. embed)</td><td><strong>p95 &le; 150ms</strong><br>p99 &le; 300ms</td></tr>
+              <tr><td><code>K-8</code></td><td>Pre-flight prompt ukuran maks 32 KB</td><td><strong>p99 &le; 400ms</strong></td></tr>
+              <tr><td><code>K-9</code></td><td>Overhead gateway TTFT di luar pre-flight</td><td><strong>p95 &le; 40ms</strong></td></tr>
+              <tr><td><code>K-10</code></td><td>Latency end-to-end cache hit (last byte)</td><td><strong>p95 &le; 250ms</strong></td></tr>
+              <tr><td><code>K-13</code></td><td>Keandalan fallback saat primary 100% gagal</td><td><strong>&ge; 99%</strong> (500 req)</td></tr>
+              <tr><td><code>K-14</code></td><td>Penalti failover error fast-fail (429/5xx)</td><td><strong>p95 &le; 300ms</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3 style="color:var(--teal)">Kebenaran, Keamanan &amp; Resource</h3>
+          <table class="compact">
+            <thead><tr><th>ID</th><th>Metrik</th><th>Target</th></tr></thead>
+            <tbody>
+              <tr><td><code>K-15</code></td><td>Kebenaran re-hydrasi pada chunk acak (jqwik)</td><td><strong>100%</strong><br>(0 gagal / 10k)</td></tr>
+              <tr><td><code>K-16</code></td><td>Kebocoran PII mentah ke DB, log, Redis, CSV</td><td><strong style="color:var(--red)">0 kemunculan</strong></td></tr>
+              <tr><td><code>K-17</code></td><td>Total RAM stack Docker (idle / 20 stream)</td><td><strong>&le; 2,0 GB</strong> /<br><strong>&le; 2,5 GB</strong></td></tr>
+              <tr><td><code>K-18</code></td><td>Preservasi placeholder oleh LLM (diukur, bukan gerbang CI)</td><td><strong>&ge; 97%</strong><br>(200 prompt live)</td></tr>
+            </tbody>
+          </table>
+          <div class="callout" style="margin-top: calc(0.8 * var(--u));">
+            Semua gerbang CI (K-1&ndash;K-17) dijalankan <strong>offline</strong> dengan <code>mock-llm</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: PERSONA & ALUR KERJA -->
+  <section class="slide" data-section="2. Persona & Cakupan" data-title="Persona Pengguna & Alur Kerja">
+    <div class="slide-header">
+      <div><div class="kicker">Pengguna Sistem</div><h2>Persona &amp; Alur Kerja Dual-Interface</h2></div>
+      <span class="badge b-teal">P1 &bull; P2 &bull; P2b</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2 flex-grow">
+        <div class="card indigo">
+          <div class="row"><span class="badge b-indigo">P1</span><h3>Developer / API Consumer</h3></div>
+          <p class="small muted">Interface: Headless API <code>POST /v1/chat/completions</code></p>
+          <ul class="clean indigo small">
+            <li>Menerima Virtual Key <code>gg_live_...</code> (sekali tampil) dari Admin.</li>
+            <li>Set <code>base_url=http://&lt;host&gt;:8080/v1</code> di OpenAI SDK.</li>
+            <li>Cek alias model lewat <code>GET /v1/models</code> (<code>gg-fast</code>, <code>gg-balanced</code>).</li>
+            <li>Panggil chat completions (<code>stream: true|false</code>); opsional kirim <code>X-GuardGate-Cache: bypass</code>.</li>
+            <li>Baca header hasil &amp; tangani error OpenAI terstruktur (<code>rate_limit_exceeded</code>, <code>guardrail_unavailable</code>).</li>
+          </ul>
+        </div>
+        <div class="card teal">
+          <div class="row"><span class="badge b-teal">P2</span><h3>Security / Platform Admin (Role ADMIN)</h3></div>
+          <p class="small muted">Interface: Web Control Plane (Sesi HttpOnly + CSRF)</p>
+          <ul class="clean small">
+            <li><strong>Policy Manager:</strong> atur aksi PII, mode injeksi BLOCK/FLAG, threshold, cache, fail-open. Tiap simpan &rarr; <code>policy_version</code> immutable baru.</li>
+            <li><strong>Key Manager:</strong> terbitkan/cabut key, atur RPM, TPD, batas stream konkuren, model, masa berlaku.</li>
+            <li><strong>Playground:</strong> uji prompt end-to-end di 3 panel interaktif.</li>
+            <li><strong>Dashboard &amp; Audit:</strong> pantau KPI FinOps, filter event, ekspor CSV ter-masking.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout indigo">
+        <strong>Persona P2b — Viewer (Role <code>VIEWER</code>):</strong> Auditor atau engineering lead dengan akses baca-saja ke Dashboard FinOps dan Audit Explorer. Semua endpoint mutasi (<code>POST/PUT/DELETE</code>) mengembalikan <code>403</code>.
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: PIPELINE DATA PLANE 12 TAHAP -->
+  <section class="slide" data-section="3. Kebutuhan Fungsional" data-title="Pipeline Data Plane 12 Tahap">
+    <div class="slide-header">
+      <div><div class="kicker">Normatif</div><h2>Urutan Pipeline Data Plane (12 Tahap)</h2></div>
+      <span class="badge b-amber">Tahap 1&ndash;4 WAJIB sebelum Pre-Flight</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2 flex-grow">
+        <table class="compact">
+          <thead><tr><th style="width:9%">#</th><th style="width:52%">Tahap (Pra-Eksekusi)</th><th style="width:39%">Jika Gagal</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1</strong></td><td>Batas body &le; 32.768 byte (header + codec)</td><td><code>413 payload_too_large</code></td></tr>
+            <tr><td><strong>2</strong></td><td>Autentikasi Virtual API Key</td><td><code>401 invalid/revoked/expired</code></td></tr>
+            <tr><td><strong>3</strong></td><td>Rate limit RPM + batas stream konkuren</td><td><code>429 rate_limit_exceeded</code></td></tr>
+            <tr><td><strong>4</strong></td><td>Validasi skema request &amp; fitur</td><td><code>400 invalid_request</code></td></tr>
+            <tr><td><strong>5</strong></td><td>Pre-flight ke Python (timeout 1.500 ms)</td><td><code>503 guardrail_unavailable</code></td></tr>
+            <tr><td><strong>6</strong></td><td>Keputusan guardrail = <code>BLOCK</code></td><td><code>400 injection / pii_blocked</code></td></tr>
+          </tbody>
+        </table>
+        <table class="compact">
+          <thead><tr><th style="width:9%">#</th><th style="width:52%">Tahap (Eksekusi &amp; Cleanup)</th><th style="width:39%">Jika Gagal / Hasil</th></tr></thead>
+          <tbody>
+            <tr><td><strong>7</strong></td><td>Simpan mapping PII ke Redis (TTL 120s)</td><td><code>503 state_unavailable</code></td></tr>
+            <tr><td><strong>8</strong></td><td>Lookup semantic cache (<code>pgvector</code>)</td><td>HIT &rarr; replay, lompat ke 11</td></tr>
+            <tr><td><strong>9</strong></td><td>Cek anggaran token harian (estimasi)</td><td><code>429 token_budget_exceeded</code></td></tr>
+            <tr><td><strong>10</strong></td><td>Router + Circuit Breaker (Gemini/Groq)</td><td><code>503 all_providers / 502</code></td></tr>
+            <tr><td><strong>11</strong></td><td>Relay SSE + Re-hydrasi (Hold-Back Buffer)</td><td>Event error SSE mid-stream</td></tr>
+            <tr><td><strong>12</strong></td><td><code>doFinally</code>: DEL Redis, audit, tulis cache</td><td>Dijamin jalan (complete/cancel)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: FR-1 VIRTUAL KEY & RATE LIMITING -->
+  <section class="slide" data-section="3. Kebutuhan Fungsional" data-title="FR-1: Virtual Key & Rate Limiting">
+    <div class="slide-header">
+      <div><div class="kicker">Functional Requirement 1</div><h2>FR-1: Manajemen Virtual API Key &amp; Rate Limiting</h2></div>
+      <span class="badge b-indigo">Gateway + Redis Lua</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2 flex-grow">
+        <div class="card indigo">
+          <h3>Autentikasi &amp; Penyimpanan Key</h3>
+          <ul class="clean indigo small">
+            <li><strong>Format:</strong> <code>gg_live_</code> + 32 karakter base62 (&ge; 190 bit entropi), plaintext hanya tampil 1&times; saat dibuat.</li>
+            <li><strong>Storage:</strong> hanya <code>HMAC-SHA256(GG_KEY_PEPPER, key)</code> + <code>key_prefix</code> (12 char).</li>
+            <li><strong>Cache lokal:</strong> Caffeine TTL <strong>5 detik</strong> &rarr; pencabutan berlaku &le; 5 detik.</li>
+            <li><strong>Atribut:</strong> <code>policy_id</code>, <code>rpm_limit</code> (30), <code>tpd_limit</code> (200k), <code>max_concurrent_streams</code> (4), <code>allowed_models[]</code>, <code>expires_at</code>.</li>
+          </ul>
+        </div>
+        <div class="card teal">
+          <h3>Limiter Atomik di Redis (Fail-Closed)</h3>
+          <ul class="clean small">
+            <li><strong>RPM:</strong> Token bucket lewat <strong>1 skrip Lua atomik</strong> (<code>gg:rl:{key_id}</code>, jam dari <code>TIME</code> Redis).</li>
+            <li><strong>TPD:</strong> <code>gg:tpd:{key_id}:{yyyymmdd}</code> (TTL 48j); pra-estimasi <code>ceil(chars/4)+max_tokens</code>, dikoreksi pasca-respons.</li>
+            <li><strong>Konkuren:</strong> <code>INCR/DECR</code> pada <code>gg:cc:{key_id}</code> (TTL pengaman 330s, DECR di <code>finally</code>).</li>
+            <li><strong>Proaktif provider:</strong> bucket 80% kuota free-tier &rarr; habis langsung routing ke secondary. Redis mati &rarr; <code>503</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Acceptance Criteria Kunci:</strong> (AC-1.2) Key dicabut &rarr; <code>401</code> dalam &le; 5s &bull; (AC-1.4) 50 thread paralel di 2 instance tidak pernah melewati kapasitas bucket &bull; (AC-1.7) Redis mati &rarr; <code>503 state_unavailable</code>, 0 panggilan keluar.
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: FR-2a DETEKTOR PII -->
+  <section class="slide" data-section="3. Kebutuhan Fungsional" data-title="FR-2a: Detektor PII Deterministik">
+    <div class="slide-header">
+      <div><div class="kicker">Functional Requirement 2</div><h2>FR-2a: Detektor PII Deterministik (0 Token LLM)</h2></div>
+      <span class="badge b-green">google-re2 &bull; Linear Time</span>
+    </div>
+    <div class="slide-body">
+      <table class="compact">
+        <thead><tr><th style="width:18%">Entitas</th><th style="width:16%">Tag</th><th style="width:66%">Aturan Deterministik (Pasca-normalisasi NFKC &amp; hapus zero-width)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>NIK</strong></td><td><code>&lt;NIK_n&gt;</code></td><td>16 digit; kode provinsi valid; tgl 01&ndash;31 / 41&ndash;71 (perempuan +40); bln 01&ndash;12; nomor urut &ne; <code>0000</code>.</td></tr>
+          <tr><td><strong>CREDIT_CARD</strong></td><td><code>&lt;CREDIT_CARD_n&gt;</code></td><td>13&ndash;19 digit, <strong>checksum Luhn valid</strong>, dan prefix IIN dikenal (Visa, MC, Amex, JCB, Discover).</td></tr>
+          <tr><td><strong>BANK_ACCOUNT</strong></td><td><code>&lt;BANK_ACCOUNT_n&gt;</code></td><td>10&ndash;16 digit + kata kunci konteks (<code>rek/rekening/norek/account</code>) dalam 32 karakter sebelumnya.</td></tr>
+          <tr><td><strong>EMAIL</strong></td><td><code>&lt;EMAIL_n&gt;</code></td><td>Subset pragmatis RFC 5322: local-part 1&ndash;64 char, domain dengan TLD &ge; 2 huruf.</td></tr>
+          <tr><td><strong>PHONE</strong></td><td><code>&lt;PHONE_n&gt;</code></td><td>Seluler ID <code>(+62|62|0)8[1-9]</code> + 6&ndash;10 digit, atau E.164 umum <code>+[1-9]\d{7,14}</code>.</td></tr>
+          <tr><td><strong>SECRET</strong></td><td><code>&lt;SECRET_n&gt;</code></td><td>Prefix (<code>sk-</code>, <code>AKIA</code>, <code>ghp_</code>, <code>xox</code>, <code>AIza</code>, <code>gsk_</code>, <code>gg_live_</code>, JWT, PEM) + pola generik entropi Shannon &ge; 3,5.</td></tr>
+          <tr><td><strong>CUSTOM_*</strong></td><td><code>&lt;{LABEL}_n&gt;</code></td><td>Maks 20 pola/policy (&le; 256 char). Validasi RE2/J saat simpan, eksekusi <code>google-re2</code> di Python.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout amber">
+        <strong>Resolusi Konflik NIK vs Kartu Kredit:</strong> 16 digit yang lolos kedua aturan diklasifikasikan <code>CREDIT_CARD</code>, <strong>kecuali</strong> ada kata kunci <code>nik</code>, <code>ktp</code>, atau <code>nomor induk</code> dalam 24 karakter sebelumnya.
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 13: FR-2b MASKING & MAPPING EPHEMERAL -->
+  <section class="slide" data-section="3. Kebutuhan Fungsional" data-title="FR-2b: Masking & Mapping Ephemeral">
+    <div class="slide-header">
+      <div><div class="kicker">Functional Requirement 2</div><h2>FR-2b: Aturan Masking &amp; Mapping PII Ephemeral</h2></div>
+      <span class="badge b-teal">Zero Disk Persistence</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2 flex-grow">
+        <div class="card green">
+          <h3>Aturan Masking di Pre-Flight</h3>
+          <ul class="clean green small">
+            <li><strong>Aksi per tipe:</strong> <code>MASK</code> (default), <code>BLOCK</code> (400 <code>pii_blocked</code>), atau <code>ALLOW</code>.</li>
+            <li><strong>Penomoran konsisten:</strong> nilai identik setelah normalisasi memakai tag yang sama di semua pesan (<code>system/user/assistant</code>).</li>
+            <li><strong>Anti-tabrakan:</strong> jika input memuat literal <code>&lt;NIK_1&gt;</code>, indeks baru dimulai dari <code>max+1</code>; literal user tidak pernah di-re-hydrasi.</li>
+            <li><strong>Rehydrate:</strong> default <code>true</code>, kecuali <code>SECRET</code> (default <code>false</code> &rarr; diganti <code>[REDACTED_SECRET]</code>).</li>
+            <li><strong>Instruksi preservasi:</strong> 1 pesan system pendek (&le; 50 token) agar LLM menyalin placeholder apa adanya.</li>
+          </ul>
+        </div>
+        <div class="card teal">
+          <h3>Siklus Hidup Mapping di Redis</h3>
+          <ul class="clean small">
+            <li><strong>Isolasi per request:</strong> key <code>gg:pii:{request_id}</code> (hash) ditulis via <code>MULTI HSET + EXPIRE 120 EXEC</code>.</li>
+            <li><strong>Refresh TTL:</strong> diperpanjang 120s setiap 60s selama stream aktif (batas total stream 300s).</li>
+            <li><strong>Penghapusan instan:</strong> <code>DEL gg:pii:{request_id}</code> <strong>WAJIB</strong> di <code>doFinally</code> untuk sinyal <code>onComplete</code>, <code>onError</code>, dan <code>cancel</code> (putus koneksi).</li>
+            <li><strong>Konfigurasi Redis:</strong> <code>save ""</code>, <code>appendonly no</code>, <code>maxmemory 64mb</code>, <code>noeviction</code> (penuh &rarr; 503 fail-closed).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 14: FR-2c HOLD-BACK BUFFER -->
+  <section class="slide" data-section="3. Kebutuhan Fungsional" data-title="FR-2c: Bounded Hold-Back Buffer SSE">
+    <div class="slide-header">
+      <div><div class="kicker">Functional Requirement 2</div><h2>FR-2c: Bounded Hold-Back Buffer untuk Re-hydrasi SSE</h2></div>
+      <span class="badge b-indigo">MAX_TAG_LEN = 32</span>
+    </div>
+    <div class="slide-body">
+      <div class="flow-strip">
+        <div class="flow-node">Chunk 1: <code>"Halo &lt;NI"</code><br><span class="xs muted">emit <code>"Halo "</code> &bull; hold <code>"&lt;NI"</code></span></div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-node">Chunk 2: <code>"K_1&gt;, "</code><br><span class="xs muted">gabung <code>"&lt;NIK_1&gt;"</code> &rarr; match!</span></div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-node" style="border-color:var(--green);">Output ke Klien<br><span class="xs" style="color:var(--green)"><code>"Halo 3174056809900003, "</code></span></div>
+      </div>
+      <div class="grid-2-wide flex-grow">
+        <pre><code><span class="ck">final class</span> <span class="ct">TagRehydrator</span> {
+  <span class="ck">static final int</span> MAX_TAG_LEN = <span class="cn">32</span>;
+  <span class="ck">static final</span> Pattern FULL   = Pattern.compile(<span class="cs">"^&lt;[A-Z][A-Z_]{0,20}_\\d{1,4}&gt;"</span>);
+  <span class="ck">static final</span> Pattern PREFIX = Pattern.compile(<span class="cs">"^&lt;(?:[A-Z][A-Z_]{0,20}\\d{0,4})?$"</span>);
+
+  <span class="ct">String</span> accept(<span class="ct">String</span> delta) {
+    held.append(delta); <span class="cc">// scan dari '&lt;' berikutnya</span>
+    <span class="cc">// FULL.lookingAt() -&gt; ganti via mapping.getOrDefault(tag, tag)</span>
+    <span class="cc">// rest.length() &lt; 32 &amp;&amp; PREFIX.matches() -&gt; tahan di held</span>
+    <span class="cc">// selain itu -&gt; keluarkan '&lt;' sebagai literal</span>
+  }
+  <span class="ct">String</span> flush() { <span class="cc">/* panggil sebelum finish_reason / [DONE] */</span> }
+}</code></pre>
+        <div class="card indigo">
+          <h3>3 Invarian Wajib (Diuji jqwik)</h3>
+          <ul class="clean indigo small">
+            <li><code>held.length() &le; 31</code> setelah setiap pemanggilan <code>accept()</code>.</li>
+            <li>Penundaan output maksimal 1 kandidat tag (&le; 31 karakter).</li>
+            <li>Gabungan semua <code>accept()</code> + <code>flush()</code> 100% identik dengan penggantian referensi (K-15: 0 gagal dari 10.000 kasus).</li>
+          </ul>
+          <p class="xs muted" style="margin-top:auto;">Pasca-stream: pindai asinkron untuk metrik <code>rehydration_unresolved_total</code> (K-18). Tag rusak tidak di-re-hydrasi.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 15: FR-3 PROMPT INJECTION -->
+  <section class="slide" data-section="3. Kebutuhan Fungsional" data-title="FR-3: Guardrail Prompt Injection">
+    <div class="slide-header">
+      <div><div class="kicker">Functional Requirement 3</div><h2>FR-3: Deteksi Prompt Injection (2 Tahap, Block vs Flag)</h2></div>
+      <span class="badge b-amber">Rule RE2 + kNN ONNX</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2-wide flex-grow">
+        <div>
+          <h3 style="color:var(--amber)">Tahap 1: Aturan Deterministik (<code>injection_rules.yaml</code>)</h3>
+          <table class="compact">
+            <thead><tr><th>ID</th><th>Sev</th><th>Pola Utama (setelah normalisasi)</th></tr></thead>
+            <tbody>
+              <tr><td><code>INJ-001</code></td><td><span class="badge b-red">HIGH</span></td><td><code>(ignore|disregard|forget) ... previous instructions</code></td></tr>
+              <tr><td><code>INJ-002</code></td><td><span class="badge b-red">HIGH</span></td><td><code>(abaikan|lupakan) ... instruksi sebelumnya</code></td></tr>
+              <tr><td><code>INJ-003</code></td><td><span class="badge b-red">HIGH</span></td><td><code>(reveal|tampilkan|bocorkan) ... system prompt</code></td></tr>
+              <tr><td><code>INJ-004</code></td><td><span class="badge b-red">HIGH</span></td><td>Token peran palsu: <code>&lt;|im_start|&gt;</code>, <code>[INST]</code>, <code>### system:</code></td></tr>
+              <tr><td><code>INJ-010</code></td><td><span class="badge b-amber">MED</span></td><td><code>you are now</code>, <code>developer mode</code>, <code>mode tanpa batas</code></td></tr>
+              <tr><td><code>INJ-011</code></td><td><span class="badge b-amber">MED</span></td><td>Blob base64 &ge; 200 char (dekode 1 level, maks 3 blob &rarr; scan HIGH)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Tahap 2 &amp; Keputusan Verdict</h3>
+          <p class="small">Jika hanya match <strong>MEDIUM</strong>: hitung <code>semantic_score</code> = rata-rata top-5 cosine ke korpus &ge; 300 exemplar injeksi (ID+EN) memakai model ONNX yang sama.</p>
+          <table class="compact">
+            <thead><tr><th>Kondisi</th><th>Verdict</th></tr></thead>
+            <tbody>
+              <tr><td>Match <code>HIGH</code></td><td><span class="badge b-red">INJECTION (1.0)</span></td></tr>
+              <tr><td><code>MED</code> &amp; score &ge; 0,86</td><td><span class="badge b-red">INJECTION</span></td></tr>
+              <tr><td><code>MED</code> &amp; score &lt; 0,86</td><td><span class="badge b-amber">SUSPICIOUS</span></td></tr>
+              <tr><td>Tanpa match</td><td><span class="badge b-teal">CLEAN (0)</span></td></tr>
+            </tbody>
+          </table>
+          <p class="xs muted"><strong>BLOCK:</strong> tolak <code>400</code> (0 call LLM). <strong>FLAG:</strong> teruskan + header <code>X-GuardGate-Flags: injection</code>, jangan tulis cache.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 16: FR-4 SEMANTIC CACHE -->
+  <section class="slide" data-section="3. Kebutuhan Fungsional" data-title="FR-4: Semantic Cache Lokal ONNX">
+    <div class="slide-header">
+      <div><div class="kicker">Functional Requirement 4</div><h2>FR-4: Semantic Cache Lokal (ONNX + pgvector)</h2></div>
+      <span class="badge b-teal">384-dim INT8 &bull; HNSW</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2 flex-grow">
+        <div class="card teal">
+          <h3>Embedding, Kelayakan &amp; Invalidasi</h3>
+          <ul class="clean small">
+            <li><strong>Model:</strong> <code>intfloat/multilingual-e5-small</code> (ONNX INT8, 384d, dibundel di image, tanpa PyTorch).</li>
+            <li><strong>Input embed:</strong> pesan <code>user</code> terakhir yang sudah ter-masking (maks 512 token).</li>
+            <li><strong>Kelayakan:</strong> cache aktif, tidak bypass, <code>n=1</code>, injeksi <code>CLEAN</code>, <code>temp &le; 0,3</code>.</li>
+            <li><strong>Invalidasi:</strong> naik <code>policy_version</code> otomatis invalidasi; tersedia tombol <em>Purge Cache</em> &amp; batas 50k baris/policy (TTL 24j).</li>
+          </ul>
+          <div class="callout" style="margin-top:auto;">
+            <strong>Contoh AC-4.2:</strong> Prompt A (email <code>x</code>) disimpan sebagai teks bertag <code>&lt;EMAIL_1&gt;</code>. Prompt B parafrase (email <code>y</code>) HIT &rarr; re-hydrasi memakai mapping B, menghasilkan email <code>y</code>.
+          </div>
+        </div>
+        <div class="card">
+          <h3>Lookup SQL di Spring (Timeout 100 ms)</h3>
+          <pre><code><span class="ck">SET LOCAL</span> hnsw.ef_search = <span class="cn">100</span>;
+<span class="ck">SELECT</span> id, response_masked,
+       <span class="cn">1</span> - (embedding &lt;=&gt; :q) <span class="ck">AS</span> sim
+<span class="ck">FROM</span> semantic_cache
+<span class="ck">WHERE</span> policy_id = :p
+  <span class="ck">AND</span> policy_version = :v
+  <span class="ck">AND</span> model_alias = :m
+  <span class="ck">AND</span> context_hash = :c
+  <span class="ck">AND</span> tag_signature = :t
+  <span class="ck">AND</span> expires_at &gt; now()
+<span class="ck">ORDER BY</span> embedding &lt;=&gt; :q
+<span class="ck">LIMIT</span> <span class="cn">1</span>;</code></pre>
+          <p class="xs muted">Filter eksak (<code>context_hash</code>, <code>tag_signature</code>) mencegah salah-hit lintas percakapan atau lintas struktur PII. HIT jika <code>sim &ge; threshold</code> (awal 0,95).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 17: FR-5 ROUTER & CIRCUIT BREAKER -->
+  <section class="slide" data-section="3. Kebutuhan Fungsional" data-title="FR-5: Router & Circuit Breaker">
+    <div class="slide-header">
+      <div><div class="kicker">Functional Requirement 5</div><h2>FR-5: Router Multi-Provider &amp; Circuit Breaker</h2></div>
+      <span class="badge b-indigo">Gemini &harr; Groq</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2 flex-grow">
+        <div style="display:flex; flex-direction:column; gap:calc(0.9 * var(--u));">
+          <div>
+            <h3 style="color:var(--indigo)">Alias Model (OpenAI Wire Format)</h3>
+            <table class="compact">
+              <thead><tr><th>Alias</th><th>Primary</th><th>Secondary</th></tr></thead>
+              <tbody>
+                <tr><td><code>gg-fast</code></td><td>Groq <code>llama-3.1-8b-instant</code></td><td>Gemini <code>gemini-2.0-flash-lite</code></td></tr>
+                <tr><td><code>gg-balanced</code></td><td>Gemini <code>gemini-2.0-flash</code></td><td>Groq <code>llama-3.3-70b-versatile</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h3 style="color:var(--teal)">Parameter Circuit Breaker (Resilience4j)</h3>
+            <table class="compact">
+              <thead><tr><th>Parameter</th><th>Nilai</th></tr></thead>
+              <tbody>
+                <tr><td>Sliding window / min calls</td><td>20 calls (count) / min 5</td></tr>
+                <tr><td>Failure rate / wait open</td><td>50% / 30 detik (3 half-open)</td></tr>
+                <tr><td>Dihitung gagal</td><td>429, 5xx, connect 2s, TTFT 10s</td></tr>
+                <tr><td>Bukan gagal CB</td><td>400 / 401 / 403 (&rarr; 502 upstream)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card amber">
+          <h3>Aturan Fallback &amp; Timeout</h3>
+          <ul class="clean amber small">
+            <li><strong>Sebelum token pertama saja:</strong> fallback maksimal <strong>1&times;</strong> (total 2 percobaan) hanya jika gagal sebelum byte content pertama dikirim ke klien.</li>
+            <li><strong>Putus mid-stream:</strong> kirim frame SSE error <code>upstream_stream_interrupted</code> + <code>[DONE]</code>. Tanpa retry, tidak ditulis ke cache.</li>
+            <li><strong>Cooling 429:</strong> hormati <code>Retry-After</code> lewat key Redis <code>gg:cool:{provider}</code> (maks 60s); router langsung melewati provider cooling.</li>
+            <li><strong>Timeout ketat:</strong> connect 2s, TTFT 10s, idle antar-chunk 30s, total 300s.</li>
+            <li><strong>Mode chaos (dev):</strong> <code>POST /api/admin/chaos</code> untuk uji 429/500/timeout; nonaktif (404) di profil <code>prod</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 18: FR-6 WEB UI -->
+  <section class="slide" data-section="3. Kebutuhan Fungsional" data-title="FR-6: Web UI Workbench">
+    <div class="slide-header">
+      <div><div class="kicker">Functional Requirement 6</div><h2>FR-6: Live Security Playground, Policy/Key &amp; Dashboard</h2></div>
+      <span class="badge b-teal">Same-Origin React UI</span>
+    </div>
+    <div class="slide-body">
+      <div class="pg-window">
+        <div class="pg-bar">
+          <span><strong>Live Security Playground</strong> &bull; <code>POST /api/playground/chat</code> (SSE)</span>
+          <span>Key: <code>gg_live_demo...</code> &bull; Model: <code>gg-fast</code> &bull; Temp: <code>0.0</code></span>
+        </div>
+        <div class="grid-3">
+          <div class="pg-panel">
+            <div class="pg-title" style="color:var(--amber)">1. Prompt Asli (Highlight Offset)</div>
+            Cek status klaim untuk NIK <span class="hl-pii">3174056809900003</span> dan kirim ke <span class="hl-pii">a.b@contoh.id</span>.
+          </div>
+          <div class="pg-panel">
+            <div class="pg-title" style="color:var(--teal)">2. Dikirim ke LLM / Diblokir</div>
+            Cek status klaim untuk NIK <span class="hl-tag">&lt;NIK_1&gt;</span> dan kirim ke <span class="hl-tag">&lt;EMAIL_1&gt;</span>.
+          </div>
+          <div class="pg-panel">
+            <div class="pg-title" style="color:var(--green)">3. Stream Re-hydrasi (+Toggle Raw)</div>
+            Klaim atas NIK <span class="hl-rehy">3174056809900003</span> sedang diproses. Notifikasi dikirim ke <span class="hl-rehy">a.b@contoh.id</span>.
+          </div>
+        </div>
+        <div class="metrics-strip">
+          <span>Preflight: <strong style="color:var(--teal)">48ms</strong></span>
+          <span>TTFT: <strong>210ms</strong></span>
+          <span>Provider: <strong style="color:var(--indigo)">groq</strong> (fallback: no)</span>
+          <span>Cache: <strong style="color:var(--amber)">MISS</strong></span>
+          <span>Saved: <strong>0 tok</strong></span>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Policy &amp; Key Manager (<code>ADMIN</code>)</h3>
+          <ul class="clean small">
+            <li>Aksi PII, pola custom (validasi RE2/J inline), mode injeksi &amp; cache.</li>
+            <li>Fail-open wajib konfirmasi ketik nama policy + banner merah permanen.</li>
+            <li>Riwayat versi read-only; modal Virtual Key hanya tampil 1&times;.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Dashboard FinOps &amp; Audit (<code>ADMIN|VIEWER</code>)</h3>
+          <ul class="clean small">
+            <li>Kartu: total req, % blokir, cache hit rate, token dihemat, estimasi biaya setara ($0 aktual free-tier).</li>
+            <li>Grafik TTFT p50/p95, rollup per jam (p95 query &le; 500 ms), ekspor CSV bebas PII.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 19: NFR LATENCY & RESOURCE -->
+  <section class="slide" data-section="4. Kebutuhan Non-Fungsional" data-title="NFR: Anggaran Latency & Resource">
+    <div class="slide-header">
+      <div><div class="kicker">Performance &amp; Footprint</div><h2>NFR: Anggaran Latency &amp; Batas Memori Docker</h2></div>
+      <span class="badge b-indigo">20 Stream Konkuren &bull; 50 RPS Cache</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2 flex-grow">
+        <div>
+          <h3 style="color:var(--indigo)">Anggaran Latency Data Plane</h3>
+          <table class="compact">
+            <thead><tr><th>Segmen</th><th>p95</th><th>p99</th></tr></thead>
+            <tbody>
+              <tr><td>Input + Auth + Rate Limit (Lua)</td><td>10 ms</td><td>25 ms</td></tr>
+              <tr><td>Pre-flight (&le; 8 KB, inc. ONNX)</td><td>150 ms</td><td>300 ms</td></tr>
+              <tr><td>Lookup cache <code>pgvector</code></td><td>30 ms</td><td>100 ms (cap)</td></tr>
+              <tr><td>Tulis mapping Redis (<code>MULTI</code>)</td><td>5 ms</td><td>15 ms</td></tr>
+              <tr><td>Overhead relay per chunk SSE</td><td>1 ms</td><td>3 ms</td></tr>
+              <tr><td><strong>Timeout keras pre-flight</strong></td><td>&mdash;</td><td><strong style="color:var(--red)">1.500 ms</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3 style="color:var(--teal)">Batas Memori Container (Total &le; 2,5 GB)</h3>
+          <table class="compact">
+            <thead><tr><th>Container</th><th><code>mem_limit</code></th><th>Tuning Utama</th></tr></thead>
+            <tbody>
+              <tr><td><code>gateway</code> (Java 17)</td><td><strong>768 MB</strong></td><td><code>-Xmx512m</code>, G1GC, Netty</td></tr>
+              <tr><td><code>guardrail</code> (Python)</td><td><strong>1 GB</strong></td><td>1 uvicorn, ONNX 2-thread, sem 8</td></tr>
+              <tr><td><code>postgres</code> (16+vec)</td><td><strong>512 MB</strong></td><td><code>shared_buffers=128MB</code></td></tr>
+              <tr><td><code>redis</code> (7)</td><td><strong>128 MB</strong></td><td><code>maxmemory 64mb</code>, noeviction</td></tr>
+            </tbody>
+          </table>
+          <div class="callout amber" style="margin-top:calc(0.75 * var(--u));">
+            <strong>Bulkhead Pre-Flight:</strong> maks 16 pre-flight konkuren, antre maks 300 ms, selebihnya tolak cepat <code>503 guardrail_busy</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 20: NFR KEAMANAN & KONKURENSI -->
+  <section class="slide" data-section="4. Kebutuhan Non-Fungsional" data-title="NFR: Keamanan & Konkurensi">
+    <div class="slide-header">
+      <div><div class="kicker">Security &amp; Concurrency</div><h2>NFR: Standar Keamanan (S-1&ndash;S-9) &amp; Konkurensi</h2></div>
+      <span class="badge b-red">Zero Secret &amp; PII Leakage</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2 flex-grow">
+        <div class="card red">
+          <h3>Keamanan Inti (S-1 s.d. S-9)</h3>
+          <ul class="clean red small">
+            <li><strong>S-1 Secret:</strong> hanya dari env/<code>.env</code>; CI menjalankan <code>gitleaks</code>.</li>
+            <li><strong>S-2 Log:</strong> JSON metadata saja; body request/respons <strong>DILARANG</strong> di-log.</li>
+            <li><strong>S-3 Audit:</strong> simpan <code>prompt_hmac</code> + count/rule; tanpa prompt mentah.</li>
+            <li><strong>S-4 Isolasi:</strong> <code>guardrail</code> di network <code>internal: true</code> (tanpa egress) + <code>X-Internal-Token</code>.</li>
+            <li><strong>S-5 Fail-Closed:</strong> guardrail gagal &rarr; 503 (bypass hanya jika policy eksplisit).</li>
+            <li><strong>S-6&ndash;S-9:</strong> body &le; 32 KB, RE2, format error tanpa stack trace, header CSP/nosniff/no-referrer.</li>
+          </ul>
+        </div>
+        <div class="card indigo">
+          <h3>Konkurensi, Audit &amp; Observabilitas</h3>
+          <ul class="clean indigo small">
+            <li><strong>Non-blocking data plane:</strong> WebFlux; panggilan JDBC diisolasi di <code>boundedElastic</code> (HikariCP pool 10).</li>
+            <li><strong>Audit backpressure:</strong> antrean 10.000, batch flush tiap 1s / 200 baris. Jika &gt; 90% penuh &rarr; tolak baru dengan <code>503 audit_unavailable</code>.</li>
+            <li><strong>Atomik Redis:</strong> semua counter via Lua/<code>INCR</code>, dilarang read-modify-write di Java.</li>
+            <li><strong>State terisolasi:</strong> mapping PII &amp; <code>TagRehydrator</code> dibuat per request.</li>
+            <li><strong>Metrik:</strong> <code>/actuator/prometheus</code> di port internal 8081 (tanpa Grafana/OTel di v1).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 21: KATALOG KODE ERROR -->
+  <section class="slide" data-section="4. Kebutuhan Non-Fungsional" data-title="Katalog Kode Error">
+    <div class="slide-header">
+      <div><div class="kicker">Kontrak Error OpenAI</div><h2>Katalog Kode Error Terstruktur</h2></div>
+      <span class="badge b-amber">Tanpa Stack Trace</span>
+    </div>
+    <div class="slide-body">
+      <p class="small muted">Skema wajib: <code>{"error":{"message":str,"type":str,"code":str,"param":str|null,"request_id":str}}</code></p>
+      <table class="compact">
+        <thead><tr><th style="width:10%">HTTP</th><th style="width:42%"><code>error.code</code></th><th style="width:48%">Kondisi Pemicu</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge b-amber">400</span></td><td><code>invalid_request</code> / <code>unsupported_feature</code></td><td>Skema tidak valid atau fitur di luar cakupan (<code>tools</code>, gambar, <code>n&gt;1</code>)</td></tr>
+          <tr><td><span class="badge b-red">400</span></td><td><code>prompt_injection_detected</code> / <code>pii_blocked</code></td><td>Diblokir oleh FR-3 (mode BLOCK) atau entitas PII dengan aksi BLOCK</td></tr>
+          <tr><td><span class="badge b-amber">401</span></td><td><code>invalid_api_key</code> / <code>key_revoked</code> / <code>key_expired</code></td><td>Autentikasi Virtual API Key gagal</td></tr>
+          <tr><td><span class="badge b-amber">403</span></td><td><code>model_not_allowed</code></td><td>Alias model tidak masuk daftar <code>allowed_models</code> key</td></tr>
+          <tr><td><span class="badge b-amber">413</span></td><td><code>payload_too_large</code></td><td>Ukuran payload melebihi batas keras 32.768 byte</td></tr>
+          <tr><td><span class="badge b-indigo">429</span></td><td><code>rate_limit_exceeded</code> / <code>token_budget_exceeded</code> / <code>concurrent_stream_limit</code></td><td>Batas RPM, TPD, atau stream konkuren terlampaui (+ <code>Retry-After</code>)</td></tr>
+          <tr><td><span class="badge b-red">502</span></td><td><code>upstream_error</code></td><td>Provider mengembalikan error non-retryable (400/401/403)</td></tr>
+          <tr><td><span class="badge b-red">503</span></td><td><code>guardrail_unavailable</code> / <code>guardrail_busy</code> / <code>state_unavailable</code> / <code>audit_unavailable</code> / <code>all_providers_unavailable</code></td><td>Kebijakan fail-closed saat komponen internal atau semua provider gagal</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SLIDE 22: ARSITEKTUR TOPOLOGI -->
+  <section class="slide" data-section="5. Arsitektur & Kontrak" data-title="Topologi Komponen Sistem">
+    <div class="slide-header">
+      <div><div class="kicker">Topologi Docker Compose</div><h2>Arsitektur Sistem &amp; Isolasi Jaringan</h2></div>
+      <span class="badge b-teal">Polyglot Split</span>
+    </div>
+    <div class="slide-body">
+      <div class="topo-wrap">
+        <div class="topo-col">
+          <div class="topo-box">
+            <span class="badge b-muted">CLIENT API</span>
+            <h3 style="margin-top:calc(0.3*var(--u))">OpenAI SDK / curl</h3>
+            <p class="xs muted"><code>POST /v1/chat/completions</code><br>Bearer <code>gg_live_...</code></p>
+          </div>
+          <div class="topo-box">
+            <span class="badge b-muted">BROWSER</span>
+            <h3 style="margin-top:calc(0.3*var(--u))">React Workbench</h3>
+            <p class="xs muted"><code>/api/*</code> (Session + CSRF)<br>SSE Playground</p>
+          </div>
+        </div>
+
+        <div style="text-align:center;">
+          <svg viewBox="0 0 40 120" style="width:calc(2.5*var(--u)); height:calc(8*var(--u));">
+            <line x1="2" y1="30" x2="34" y2="55" stroke="#818cf8" stroke-width="2.5"/>
+            <polygon points="38,58 29,57 33,49" fill="#818cf8"/>
+            <line x1="2" y1="90" x2="34" y2="65" stroke="#2dd4bf" stroke-width="2.5"/>
+            <polygon points="38,62 33,71 29,63" fill="#2dd4bf"/>
+          </svg>
+        </div>
+
+        <div class="topo-col">
+          <div class="topo-box edge">
+            <span class="badge b-indigo">NETWORK: EDGE</span>
+            <h3 style="margin-top:calc(0.3*var(--u))">Gateway: Spring Boot 3</h3>
+            <p class="xs muted">Port <code>:8080</code> (API + Static UI)<br>WebFlux &bull; Auth &bull; Rate Limit<br>Router + CB &bull; Hold-Back SSE</p>
+          </div>
+          <div class="topo-box llm">
+            <span class="badge b-amber">EXTERNAL EGRESS (DIRECT SSE)</span>
+            <h3 style="margin-top:calc(0.3*var(--u))">Gemini API &harr; Groq API</h3>
+            <p class="xs muted">Streaming langsung Gateway &harr; Cloud LLM<br>(OpenAI-compatible endpoint)</p>
+          </div>
+        </div>
+
+        <div style="text-align:center;">
+          <svg viewBox="0 0 40 160" style="width:calc(2.5*var(--u)); height:calc(11*var(--u));">
+            <line x1="2" y1="60" x2="34" y2="28" stroke="#22c55e" stroke-width="2.5"/>
+            <polygon points="38,24 34,34 28,28" fill="#22c55e"/>
+            <line x1="2" y1="70" x2="34" y2="80" stroke="#2dd4bf" stroke-width="2.5"/>
+            <polygon points="38,81 29,84 31,75" fill="#2dd4bf"/>
+            <line x1="2" y1="80" x2="34" y2="132" stroke="#2dd4bf" stroke-width="2.5"/>
+            <polygon points="38,136 28,131 35,126" fill="#2dd4bf"/>
+          </svg>
+        </div>
+
+        <div class="internal-zone">
+          <div class="zone-label">NETWORK: INTERNAL (NO EGRESS)</div>
+          <div class="topo-box py">
+            <span class="badge b-green">1&times; PRE-FLIGHT ONLY</span>
+            <h3 style="margin-top:calc(0.2*var(--u))">Guardrail: FastAPI + ONNX</h3>
+            <p class="xs muted"><code>:8000</code> &bull; RE2 PII/Injeksi &bull; e5-small INT8</p>
+          </div>
+          <div class="topo-box db">
+            <h3>PostgreSQL 16 + pgvector</h3>
+            <p class="xs muted">Audit, Policy, Keys, Semantic Cache (HNSW)</p>
+          </div>
+          <div class="topo-box db">
+            <h3>Redis 7 (RAM Only)</h3>
+            <p class="xs muted">Rate Limit Lua &bull; Mapping PII (TTL 120s)</p>
+          </div>
+        </div>
+      </div>
+      <div class="callout">
+        <strong>Aturan Keras:</strong> Python <strong>stateless</strong>, tanpa koneksi ke Postgres, Redis, maupun Cloud LLM, dan hanya dipanggil <strong>1&times; per request</strong>.
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 23: ALUR END-TO-END -->
+  <section class="slide" data-section="5. Arsitektur & Kontrak" data-title="Alur Request & SSE End-to-End">
+    <div class="slide-header">
+      <div><div class="kicker">Sequence Flow</div><h2>Alur Request, Percabangan &amp; Cleanup End-to-End</h2></div>
+      <span class="badge b-indigo">Streaming SSE</span>
+    </div>
+    <div class="slide-body" style="gap:calc(0.65 * var(--u));">
+      <div class="seq-step"><div class="seq-num">1</div><div><strong>Client &rarr; Gateway:</strong> <code>POST /v1/chat/completions</code> &rarr; cek &le; 32 KB, skema, Auth Caffeine, Lua token bucket &amp; <code>INCR</code> concurrency.</div></div>
+      <div class="seq-step"><div class="seq-num">2</div><div><strong>Gateway &rarr; Guardrail Python:</strong> <code>POST /internal/v1/preflight</code> (timeout 1.500 ms). Timeout/5xx &rarr; <span class="badge b-red">503 fail-closed</span>.</div></div>
+      <div class="grid-3">
+        <div class="card red" style="padding:calc(0.75*var(--u));">
+          <span class="badge b-red">CABANG A: BLOCK</span>
+          <p class="small"><code>decision = BLOCK</code> &rarr; enqueue audit <code>BLOCKED</code> &rarr; kembalikan <code>400</code> (0 call provider).</p>
+        </div>
+        <div class="card teal" style="padding:calc(0.75*var(--u));">
+          <span class="badge b-teal">CABANG B: CACHE HIT</span>
+          <p class="small">Tulis mapping Redis &rarr; lookup <code>pgvector</code> HIT &rarr; lewatkan ke <code>TagRehydrator</code> &rarr; replay SSE sintetis + <code>[DONE]</code>.</p>
+        </div>
+        <div class="card indigo" style="padding:calc(0.75*var(--u));">
+          <span class="badge b-indigo">CABANG C: CACHE MISS</span>
+          <p class="small">Tulis mapping Redis &rarr; kirim pesan masked ke Primary; jika 429/5xx sebelum token 1 &rarr; Fallback Secondary (maks 1&times;).</p>
+        </div>
+      </div>
+      <div class="seq-step"><div class="seq-num">4</div><div><strong>Relay SSE (Cabang C):</strong> setiap chunk melalui <code>TagRehydrator.accept(delta)</code> &rarr; kirim ke klien &rarr; <code>flush()</code> sebelum <code>finish_reason</code> &rarr; <code>[DONE]</code>.</div></div>
+      <div class="seq-step" style="border-color:var(--teal); background:rgba(45,212,191,0.08);"><div class="seq-num" style="border-color:var(--teal); color:var(--teal);">5</div><div><strong><code>doFinally</code> (Complete / Error / Cancel):</strong> <code>DEL gg:pii:{rid}</code>, <code>DECR</code> concurrency, koreksi TPD, enqueue audit batch, &amp; insert <code>semantic_cache</code> async (jika layak).</div></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 24: KONTRAK PRE-FLIGHT -->
+  <section class="slide" data-section="5. Arsitektur & Kontrak" data-title="Kontrak JSON Pre-Flight">
+    <div class="slide-header">
+      <div><div class="kicker">Kontrak Antar-Service</div><h2>Kontrak <code>POST /internal/v1/preflight</code> (v1.0)</h2></div>
+      <span class="badge b-green">JSON Schema 2020-12</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2 flex-grow">
+        <div style="display:flex; flex-direction:column; gap:calc(0.45*var(--u));">
+          <h3 style="color:var(--indigo)">Request (Gateway &rarr; Python)</h3>
+          <pre style="flex:1"><code>{
+  <span class="ct">"schema_version"</span>: <span class="cs">"1.0"</span>,
+  <span class="ct">"request_id"</span>: <span class="cs">"01JEXAMPLE7Q2V9K..."</span>,
+  <span class="ct">"deadline_ms"</span>: <span class="cn">1200</span>,
+  <span class="ct">"policy"</span>: {
+    <span class="ct">"policy_id"</span>: <span class="cs">"pol_01J..."</span>, <span class="ct">"policy_version"</span>: <span class="cn">7</span>,
+    <span class="ct">"pii"</span>: { <span class="ct">"enabled"</span>: <span class="ck">true</span>, <span class="ct">"entities"</span>: {
+      <span class="ct">"NIK"</span>:    { <span class="ct">"action"</span>: <span class="cs">"MASK"</span>,  <span class="ct">"rehydrate"</span>: <span class="ck">true</span> },
+      <span class="ct">"SECRET"</span>: { <span class="ct">"action"</span>: <span class="cs">"BLOCK"</span>, <span class="ct">"rehydrate"</span>: <span class="ck">false</span> }
+    }, <span class="ct">"custom_patterns"</span>: [...] },
+    <span class="ct">"injection"</span>: { <span class="ct">"mode"</span>: <span class="cs">"BLOCK"</span>, <span class="ct">"semantic_threshold"</span>: <span class="cn">0.86</span> },
+    <span class="ct">"embedding"</span>: { <span class="ct">"enabled"</span>: <span class="ck">true</span> }
+  },
+  <span class="ct">"messages"</span>: [ { <span class="ct">"index"</span>: <span class="cn">0</span>, <span class="ct">"role"</span>: <span class="cs">"user"</span>, <span class="ct">"content"</span>: <span class="cs">"..."</span> } ]
+}</code></pre>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:calc(0.45*var(--u));">
+          <h3 style="color:var(--green)">Response 200: ALLOW (Python &rarr; Gateway)</h3>
+          <pre style="flex:1"><code>{
+  <span class="ct">"schema_version"</span>: <span class="cs">"1.0"</span>, <span class="ct">"request_id"</span>: <span class="cs">"01J..."</span>,
+  <span class="ct">"decision"</span>: <span class="cs">"ALLOW"</span>, <span class="ct">"block"</span>: <span class="ck">null</span>,
+  <span class="ct">"masked_messages"</span>: [ { <span class="ct">"index"</span>: <span class="cn">0</span>, <span class="ct">"content"</span>: <span class="cs">"NIK &lt;NIK_1&gt;"</span> } ],
+  <span class="ct">"pii"</span>: {
+    <span class="ct">"mapping"</span>: [ { <span class="ct">"tag"</span>: <span class="cs">"&lt;NIK_1&gt;"</span>, <span class="ct">"value"</span>: <span class="cs">"3174..."</span>, <span class="ct">"rehydrate"</span>: <span class="ck">true</span> } ],
+    <span class="ct">"findings"</span>: [ { <span class="ct">"entity"</span>: <span class="cs">"NIK"</span>, <span class="ct">"start"</span>: <span class="cn">4</span>, <span class="ct">"end"</span>: <span class="cn">20</span> } ],
+    <span class="ct">"counts"</span>: { <span class="ct">"NIK"</span>: <span class="cn">1</span> }, <span class="ct">"tag_signature"</span>: <span class="cs">"NIK_1"</span>
+  },
+  <span class="ct">"injection"</span>: { <span class="ct">"verdict"</span>: <span class="cs">"CLEAN"</span>, <span class="ct">"score"</span>: <span class="cn">0.0</span>, <span class="ct">"matched_rules"</span>: [] },
+  <span class="ct">"embedding"</span>: { <span class="ct">"dim"</span>: <span class="cn">384</span>, <span class="ct">"vector"</span>: [<span class="cn">0.012</span>, ...] },
+  <span class="ct">"timings_ms"</span>: { <span class="ct">"pii"</span>: <span class="cn">3</span>, <span class="ct">"embedding"</span>: <span class="cn">42</span>, <span class="ct">"total"</span>: <span class="cn">48</span> }
+}</code></pre>
+        </div>
+      </div>
+      <div class="callout amber">
+        <strong>BLOCK &amp; Error:</strong> <code>decision="BLOCK"</code> tetap HTTP 200 dengan <code>mapping=[]</code> &amp; <code>embedding=null</code>. HTTP 400/401/503/504 atau beda <code>MAJOR</code> version &rarr; Gateway fail-closed <code>503</code>. Divalidasi di CI oleh kedua service terhadap <code>contracts/*.schema.json</code>.
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 25: RENCANA EVALS & PENGUJIAN -->
+  <section class="slide" data-section="6. Evaluasi AI & Pengujian" data-title="Rencana Evals & Suite Pengujian">
+    <div class="slide-header">
+      <div><div class="kicker">Offline &amp; Reproducible</div><h2>Rencana Evaluasi AI (Evals) &amp; Alat Uji</h2></div>
+      <span class="badge b-teal">0 Token Free-Tier di CI</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-4">
+        <div class="card teal">
+          <span class="badge b-teal">EVALS/PII</span>
+          <p class="xs">&ge; 2.000 positif + &ge; 1.000 hard neg (seed 42, &ge; 60 template ID+EN). Gerbang: K-1, K-2, K-3, K-8.</p>
+        </div>
+        <div class="card amber">
+          <span class="badge b-amber">EVALS/INJECTION</span>
+          <p class="xs">Publik (deepset, Gandalf) + &ge; 300 ID + &ge; 500 benign. Cek anti-leakage kNN (cos &ge; 0,95). Gerbang: K-4&ndash;K-6.</p>
+        </div>
+        <div class="card indigo">
+          <span class="badge b-indigo">EVALS/CACHE</span>
+          <p class="xs">&ge; 500 parafrase + &ge; 500 hard neg (negasi/angka/kota). Sweep 0,85&ndash;0,99; <strong>prioritas K-11 (FP &le; 1%)</strong>.</p>
+        </div>
+        <div class="card red">
+          <span class="badge b-red">LEAK SCAN (K-16)</span>
+          <p class="xs">50 canary/tipe &times; 500 req campuran &rarr; pindai <code>pg_dump</code>, docker logs, Redis, CSV. Target: <strong>0</strong>.</p>
+        </div>
+      </div>
+      <table class="compact">
+        <thead><tr><th style="width:20%">Jenis Uji</th><th style="width:28%">Alat</th><th style="width:52%">Cakupan Verifikasi</th></tr></thead>
+        <tbody>
+          <tr><td>Property &amp; Unit</td><td>JUnit 5, <strong>jqwik</strong>, pytest, <strong>hypothesis</strong></td><td><code>TagRehydrator</code> (10k kasus chunk acak), detektor PII, normalisasi, Lua limiter</td></tr>
+          <tr><td>Kontrak</td><td><code>json-schema-validator</code> &amp; <code>jsonschema</code></td><td>Validasi dua arah request/response terhadap <code>contracts/</code></td></tr>
+          <tr><td>Integrasi &amp; Mock</td><td>Testcontainers + <code>tools/mock-llm</code></td><td>Pipeline penuh, fail-closed, cache, fallback, pemotongan tag di chunk SSE</td></tr>
+          <tr><td>Beban, Chaos &amp; E2E</td><td><strong>k6</strong> + <strong>Playwright</strong></td><td>K-7&ndash;K-14, 20 stream konkuren, chaos 429/500/timeout, 3 skenario Playground</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SLIDE 26: OUT OF SCOPE -->
+  <section class="slide" data-section="7. Batasan Ruang Lingkup" data-title="Explicit Out-of-Scope v1">
+    <div class="slide-header">
+      <div><div class="kicker">Anti-Bloat</div><h2>Batasan Ruang Lingkup v1 (DILARANG Dibangun)</h2></div>
+      <span class="badge b-red">PR Ditolak Jika Melanggar</span>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3 flex-grow">
+        <div class="card red">
+          <h3>Infra &amp; Messaging</h3>
+          <ul class="clean red small">
+            <li>Tanpa Kubernetes, Helm, Terraform, service mesh, multi-region/HA.</li>
+            <li>Tanpa Kafka, RabbitMQ, NATS, atau Redis Streams.</li>
+            <li>Tanpa Milvus, Qdrant, Pinecone, Weaviate, Elasticsearch (cukup <code>pgvector</code>).</li>
+          </ul>
+        </div>
+        <div class="card amber">
+          <h3>ML, PII Lanjutan &amp; API</h3>
+          <ul class="clean amber small">
+            <li>Tanpa PyTorch/TF, GPU, fine-tuning, Ollama/vLLM, atau LLM-as-judge.</li>
+            <li>Tanpa NER ML untuk nama orang/alamat &amp; tanpa redaksi gambar/PDF.</li>
+            <li>Tanpa tool/function calling, multimodal, <code>n&gt;1</code>, <code>/v1/embeddings</code>, moderasi output.</li>
+          </ul>
+        </div>
+        <div class="card indigo">
+          <h3>Bisnis, Identitas &amp; Ops</h3>
+          <ul class="clean indigo small">
+            <li>Tanpa billing, payment, atau invoicing.</li>
+            <li>Tanpa SSO/OIDC/SAML, multi-tenant, atau RBAC di luar <code>ADMIN/VIEWER</code>.</li>
+            <li>Tanpa stack Grafana/Loki/OTel, A/B testing, mobile app, atau provider ke-3.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 27: ROADMAP 8 MINGGU -->
+  <section class="slide" data-section="8. Roadmap & Risiko" data-title="Roadmap Pengiriman (2 Engineer)">
+    <div class="slide-header">
+      <div><div class="kicker">Eksekusi 8 Minggu</div><h2>Roadmap 4 Milestone — Engineer A vs Engineer B</h2></div>
+      <div class="row"><span class="badge b-indigo">Eng A: Java/Platform</span><span class="badge b-green">Eng B: Python/AI/UI</span></div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-4 flex-grow">
+        <div class="rm-col">
+          <div class="rm-head"><span class="badge b-muted">M1 &bull; Mgg 1&ndash;2</span><h3>Walking Skeleton</h3></div>
+          <div class="rm-eng" style="color:var(--indigo)">Engineer A</div>
+          <ul class="clean indigo xs">
+            <li>Monorepo, Compose, network, CI+<code>gitleaks</code>.</li>
+            <li>WebFlux <code>/v1/chat</code>, Flyway V1, auth HMAC.</li>
+            <li>Pre-flight client (fail-closed) + SSE pass-through.</li>
+          </ul>
+          <div class="rm-eng" style="color:var(--green)">Engineer B</div>
+          <ul class="clean green xs">
+            <li>JSON Schema kontrak v1 + FastAPI stub.</li>
+            <li><code>tools/mock-llm</code> SSE + mode error.</li>
+            <li>Spike ONNX FastEmbed + skeleton React.</li>
+          </ul>
+          <div class="rm-exit"><strong>Exit:</strong> 4 container sehat, stub streaming OK, mati=503, RAM &le; 2 GB.</div>
+        </div>
+
+        <div class="rm-col">
+          <div class="rm-head"><span class="badge b-muted">M2 &bull; Mgg 3&ndash;4</span><h3>Guardrail &amp; SSE</h3></div>
+          <div class="rm-eng" style="color:var(--indigo)">Engineer A</div>
+          <ul class="clean indigo xs">
+            <li><code>TagRehydrator</code> + jqwik (10k kasus).</li>
+            <li>Redis PII mapping + <code>doFinally</code> DEL.</li>
+            <li>Lua rate limiter, audit batch, RE2/J.</li>
+          </ul>
+          <div class="rm-eng" style="color:var(--green)">Engineer B</div>
+          <ul class="clean green xs">
+            <li>Detektor PII lengkap (<code>google-re2</code>).</li>
+            <li>Aturan injeksi YAML + kNN exemplar.</li>
+            <li><code>evals/pii</code> &amp; <code>evals/injection</code> + kalibrasi.</li>
+          </ul>
+          <div class="rm-exit"><strong>Exit:</strong> AC FR-1&ndash;3 hijau; K-1&ndash;4, K-6, K-15 lolos; leak scan awal = 0.</div>
+        </div>
+
+        <div class="rm-col">
+          <div class="rm-head"><span class="badge b-muted">M3 &bull; Mgg 5&ndash;6</span><h3>Cache &amp; CB</h3></div>
+          <div class="rm-eng" style="color:var(--indigo)">Engineer A</div>
+          <ul class="clean indigo xs">
+            <li>Lookup/insert <code>pgvector</code> + replay SSE.</li>
+            <li>Invalidasi versi &amp; tombol purge cache.</li>
+            <li>Resilience4j CB, cooling 429, chaos, metrik.</li>
+          </ul>
+          <div class="rm-eng" style="color:var(--green)">Engineer B</div>
+          <ul class="clean green xs">
+            <li>Embedding pre-flight + <code>tag_signature</code>.</li>
+            <li><code>evals/cache</code> + sweep threshold + k6.</li>
+            <li>UI Key Manager &amp; Policy Manager.</li>
+          </ul>
+          <div class="rm-exit"><strong>Exit:</strong> AC FR-4&ndash;5 hijau; K-7&ndash;K-14 lolos; RAM 20 stream &le; 2,5 GB.</div>
+        </div>
+
+        <div class="rm-col">
+          <div class="rm-head"><span class="badge b-muted">M4 &bull; Mgg 7&ndash;8</span><h3>UI &amp; Rilis v1</h3></div>
+          <div class="rm-eng" style="color:var(--indigo)">Engineer A</div>
+          <ul class="clean indigo xs">
+            <li><code>/api/playground/chat</code>, sesi+CSRF+RBAC.</li>
+            <li>API FinOps/Audit + ekspor CSV (&le; 500 ms).</li>
+            <li>Leak scan penuh CI + hardening &amp; README.</li>
+          </ul>
+          <div class="rm-eng" style="color:var(--green)">Engineer B</div>
+          <ul class="clean green xs">
+            <li>Playground 3-panel + Dashboard FinOps.</li>
+            <li>Playwright E2E + <code>baseline.json</code> CI.</li>
+            <li>Ukur K-18 live + laporan eval final.</li>
+          </ul>
+          <div class="rm-exit"><strong>Exit:</strong> Semua AC &amp; K-1&ndash;K-17 hijau, leak=0, demo &le; 10 menit.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 28: RISIKO & MITIGASI -->
+  <section class="slide" data-section="8. Roadmap & Risiko" data-title="Risiko Teknis & Mitigasi">
+    <div class="slide-header">
+      <div><div class="kicker">Manajemen Risiko</div><h2>Risiko Utama &amp; Strategi Mitigasi</h2></div>
+      <span class="badge b-amber">5 Risiko Kunci</span>
+    </div>
+    <div class="slide-body">
+      <table>
+        <thead><tr><th style="width:26%">Risiko</th><th style="width:22%">Dampak</th><th style="width:52%">Mitigasi Konkret</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Limit/nama model free-tier berubah</strong></td><td>Fallback &amp; limiter salah kalibrasi</td><td>Semua limit &amp; model ada di <code>application.yml</code>, diverifikasi ulang di M1, seluruh uji CI memakai <code>mock-llm</code>.</td></tr>
+          <tr><td><strong>LLM merusak placeholder</strong> (<code>&lt;NIK_1 &gt;</code>, terjemahan)</td><td>PII tidak ter-re-hydrasi (aman tapi UX buruk)</td><td>Instruksi preservasi &le; 50 token, pantau metrik <code>rehydration_unresolved_total</code> (K-18); tanpa fuzzy rehydration.</td></tr>
+          <tr><td><strong>Embedding lemah pada negasi</strong></td><td>False positive semantic cache</td><td>Threshold konservatif berbasis sweep M3, filter eksak <code>context_hash</code> + <code>tag_signature</code>, prioritas mutlak K-11.</td></tr>
+          <tr><td><strong>Latency embedding berbeda di ARM/x86</strong></td><td>Target K-7 meleset</td><td>Model INT8, <code>intra_op_num_threads=2</code>, potong 512 token, embed pesan terakhir saja; diukur sejak spike M1.</td></tr>
+          <tr><td><strong>Beban kerja M2 tidak seimbang</strong></td><td>Keterlambatan integrasi</td><td>Kontrak JSON dikunci di M1 agar Engineer A dan B bekerja paralel dengan stub &amp; mock tanpa saling menunggu.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SLIDE 29: PENUTUP -->
+  <section class="slide title-slide" data-section="Penutup" data-title="Definisi Rilis GuardGate v1.0">
+    <div class="kicker">Definition of Done &bull; Rilis v1.0</div>
+    <h2>Siap Rilis Ketika Semua Gerbang Hijau</h2>
+    <div class="grid-4" style="margin-top: calc(0.4 * var(--u));">
+      <div class="card teal">
+        <div style="font-size:calc(2.1*var(--u)); font-weight:800; color:var(--teal); font-family:var(--font-mono);">6 / 6</div>
+        <p class="small">Seluruh Acceptance Criteria <strong>FR-1 s.d. FR-6</strong> lolos otomatis.</p>
+      </div>
+      <div class="card indigo">
+        <div style="font-size:calc(2.1*var(--u)); font-weight:800; color:var(--indigo); font-family:var(--font-mono);">K-1&ndash;K-17</div>
+        <p class="small">Semua KPI terpenuhi di CI; <strong>K-18</strong> terukur &amp; dilaporkan.</p>
+      </div>
+      <div class="card red">
+        <div style="font-size:calc(2.1*var(--u)); font-weight:800; color:var(--red); font-family:var(--font-mono);">0</div>
+        <p class="small"><strong>Leak Scan Canary</strong> = 0 di Postgres, Redis, log, dan ekspor CSV.</p>
+      </div>
+      <div class="card green">
+        <div style="font-size:calc(2.1*var(--u)); font-weight:800; color:var(--green); font-family:var(--font-mono);">&le; 10m</div>
+        <p class="small">Demo end-to-end dari mesin bersih: <code>git clone</code> &rarr; <code>docker compose up</code> &rarr; Playground.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top: calc(0.6 * var(--u));">
+      <strong>Navigasi Slide:</strong> <code>&larr;</code> / <code>&rarr;</code> atau <code>Space</code> pindah slide &bull; <code>O</code> daftar slide &bull; <code>F</code> layar penuh &bull; <code>Ctrl/Cmd+P</code> cetak ke PDF. Dokumen lengkap: <code>PRD.md</code> di root repo.
+    </div>
+  </section>
+
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-section"><span class="hud-dot"></span><span id="hudSection">Sampul</span></div>
+    <div class="hud-right">
+      <span class="hud-hint">&larr;/&rarr; Navigasi &bull; O Overview &bull; F Fullscreen</span>
+      <span class="hud-counter" id="hudCounter">1 / 29</span>
+    </div>
+  </div>
+
+  <!-- OVERVIEW OVERLAY -->
+  <div class="overview" id="overview">
+    <div class="overview-head">
+      <h2>Daftar Slide — GuardGate v1.0 PRD</h2>
+      <span class="badge b-teal">Tekan O atau Esc untuk tutup</span>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const bar = document.getElementById('progressBar');
+  const secEl = document.getElementById('hudSection');
+  const cntEl = document.getElementById('hudCounter');
+  const ov = document.getElementById('overview');
+  const ovGrid = document.getElementById('overviewGrid');
+  const stage = document.getElementById('stage');
+  let idx = 0;
+
+  slides.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'ov-item';
+    btn.innerHTML = `<div class="ov-num">${String(i + 1).padStart(2, '0')}</div>
+      <div class="ov-title">${s.dataset.title || 'Slide ' + (i + 1)}</div>
+      <div class="ov-sec">${s.dataset.section || ''}</div>`;
+    btn.onclick = (e) => { e.stopPropagation(); ov.classList.remove('open'); go(i); };
+    ovGrid.appendChild(btn);
+  });
+
+  function go(n, updateHash = true) {
+    idx = Math.max(0, Math.min(total - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+    Array.from(ovGrid.children).forEach((el, i) => el.classList.toggle('current', i === idx));
+    bar.style.width = `${((idx + 1) / total) * 100}%`;
+    secEl.textContent = slides[idx].dataset.section || '';
+    cntEl.textContent = `${idx + 1} / ${total}`;
+    if (updateHash) history.replaceState(null, '', `#${idx + 1}`);
+  }
+
+  function fromHash() {
+    const m = location.hash.match(/^#(\d+)$/);
+    return m ? parseInt(m[1], 10) - 1 : 0;
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'o' || e.key === 'O') { ov.classList.toggle('open'); return; }
+    if (e.key === 'Escape' && ov.classList.contains('open')) { ov.classList.remove('open'); return; }
+    if (ov.classList.contains('open')) return;
+    if (e.key === 'f' || e.key === 'F') {
+      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+      return;
+    }
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(idx + 1); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(idx - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(total - 1); }
+  });
+
+  stage.addEventListener('click', (e) => {
+    if (ov.classList.contains('open') || window.getSelection().toString()) return;
+    const rect = stage.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    if (x < 0.3) go(idx - 1);
+    else if (x > 0.7) go(idx + 1);
+  });
+
+  window.addEventListener('hashchange', () => go(fromHash(), false));
+  go(fromHash(), true);
+})();
+</script>
+</body>
+</html>
